@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NhàTrọPro — Hệ thống Quản lý Nhà trọ Thông minh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toastContainer" class="toast-container"></div>
+
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-wrapper">
+      <div class="auth-brand">
+        <div class="brand-logo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <div>
+          <h1>NhàTrọPro</h1>
+          <p>Hệ thống quản lý nhà trọ toàn diện • Tích hợp AI</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth-tab="login">Đăng nhập</button>
+        <button class="auth-tab" data-auth-tab="register">Đăng ký</button>
+        <button class="auth-tab" data-auth-tab="forgot">Khôi phục MK</button>
+        <button class="auth-tab" data-auth-tab="public">Tìm phòng trống</button>
+      </div>
+
+      <form id="loginForm" class="auth-card active">
+        <h2>Đăng nhập hệ thống</h2>
+        <p class="auth-sub">Chọn vai trò demo hoặc nhập tài khoản của bạn</p>
+        <div class="demo-roles">
+          <button type="button" class="demo-btn" onclick="quickLogin('admin')"><span class="role-dot admin"></span> Quản trị viên</button>
+          <button type="button" class="demo-btn" onclick="quickLogin('chutro')"><span class="role-dot landlord"></span> Chủ nhà trọ</button>
+          <button type="button" class="demo-btn" onclick="quickLogin('nguoithue')"><span class="role-dot tenant"></span> Người thuê</button>
+        </div>
+        <div class="form-group"><label>Tên đăng nhập</label><input type="text" id="loginUsername" required placeholder="admin / chutro / nguoithue" value="chutro" /></div>
+        <div class="form-group"><label>Mật khẩu</label><input type="password" id="loginPassword" required placeholder="Nhập mật khẩu (mặc định: 123)" value="123" /></div>
+        <button type="submit" class="btn btn-primary btn-full">Đăng nhập</button>
+      </form>
+
+      <form id="registerForm" class="auth-card">
+        <h2>Đăng ký tài khoản mới</h2>
+        <div class="form-group"><label>Họ và tên *</label><input type="text" id="regFullName" required placeholder="Nguyễn Văn A" /></div>
+        <div class="form-row">
+          <div class="form-group"><label>Tên đăng nhập *</label><input type="text" id="regUsername" required placeholder="nguyenvana" /></div>
+          <div class="form-group"><label>Số điện thoại *</label><input type="tel" id="regPhone" required pattern="0[0-9]{9}" placeholder="0901234567" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Email</label><input type="email" id="regEmail" placeholder="email@example.com" /></div>
+          <div class="form-group"><label>Vai trò</label><select id="regRole"><option value="landlord">Chủ nhà trọ</option><option value="tenant">Người thuê trọ</option></select></div>
+        </div>
+        <div class="form-group"><label>Mật khẩu *</label><input type="password" id="regPassword" required minlength="3" placeholder="Tối thiểu 3 ký tự" /></div>
+        <button type="submit" class="btn btn-primary btn-full">Tạo tài khoản</button>
+      </form>
+
+      <form id="forgotForm" class="auth-card">
+        <h2>Khôi phục mật khẩu</h2>
+        <p class="auth-sub">Nhập tên đăng nhập và số điện thoại đã đăng ký để đặt lại mật khẩu.</p>
+        <div class="form-group"><label>Tên đăng nhập</label><input type="text" id="forgotUsername" required placeholder="Nhập tên đăng nhập" /></div>
+        <div class="form-group"><label>Số điện thoại xác thực</label><input type="tel" id="forgotPhone" required placeholder="090..." /></div>
+        <div class="form-group"><label>Mật khẩu mới</label><input type="password" id="forgotNewPass" required minlength="3" placeholder="Nhập mật khẩu mới" /></div>
+        <button type="submit" class="btn btn-primary btn-full">Đặt lại mật khẩu</button>
+      </form>
+
+      <div id="publicFinderCard" class="auth-card public-finder">
+        <div class="public-header">
+          <div>
+            <h2>Tìm phòng trọ còn trống</h2>
+            <p class="auth-sub">Xem tin đăng phòng trống & đặt lịch xem phòng trực tuyến</p>
+          </div>
+        </div>
+        <div class="public-filters">
+          <input type="text" id="pubSearch" placeholder="Tìm theo khu trọ, tiện ích..." oninput="renderPublicRooms()" />
+          <select id="pubMaxPrice" onchange="renderPublicRooms()">
+            <option value="">Tất cả mức giá</option>
+            <option value="3000000">Dưới 3 triệu</option>
+            <option value="3500000">Dưới 3.5 triệu</option>
+            <option value="4000000">Dưới 4 triệu</option>
+          </select>
+        </div>
+        <div id="publicRoomsList" class="public-rooms-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell hidden">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-logo sm">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <div class="brand-text"><strong>NhàTrọPro</strong><span id="sidebarRoleLabel">Chủ nhà trọ</span></div>
+        <button class="icon-btn mobile-only" onclick="toggleSidebar(false)" aria-label="Đóng menu">✕</button>
+      </div>
+      <nav id="sidebarNav" class="sidebar-nav"></nav>
+      <div class="sidebar-footer">
+        <div class="user-mini">
+          <div class="avatar" id="userAvatar">MC</div>
+          <div class="user-meta"><strong id="userDisplayName">Trần Thị Minh Châu</strong><small id="userRoleBadge">Chủ trọ</small></div>
+        </div>
+        <button class="btn btn-outline btn-sm btn-full" onclick="logout()">Đăng xuất</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" onclick="toggleSidebar(true)" aria-label="Mở menu">☰</button>
+          <div><h1 id="pageTitle">Tổng quan hệ thống</h1><p id="pageSubtitle" class="page-subtitle">Bảng điều khiển quản lý nhà trọ</p></div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối">🌙</button>
+          <button class="btn btn-outline btn-sm hide-sm" onclick="openPublicPortalModal()">🔍 Tin đăng phòng</button>
+          <button class="btn btn-ai btn-sm" onclick="navigate('ai-assistant')">✨ Trợ lý AI</button>
+          <button class="icon-btn notif-btn" onclick="navigate('notifications')" title="Thông báo thời gian thực">🔔 <span id="notifBadge" class="badge-dot">0</span></button>
+        </div>
+      </header>
+      <main id="mainContent" class="main-content"></main>
+    </div>
+  </div>
+
+  <div id="chatbotWidget" class="chatbot-widget hidden">
+    <button class="chatbot-fab" onclick="toggleChatbot()" title="Chatbot giải đáp thắc mắc">💬 <span>Hỏi đáp AI</span></button>
+    <div id="chatbotPanel" class="chatbot-panel hidden">
+      <div class="chatbot-header">
+        <div><strong>Chatbot NhàTrọPro</strong><small>Giải đáp phòng trọ, nội quy & dịch vụ</small></div>
+        <button class="icon-btn" onclick="toggleChatbot()">✕</button>
+      </div>
+      <div id="chatbotMessages" class="chatbot-messages">
+        <div class="chat-msg bot">Xin chào! Tôi là Chatbot AI của NhàTrọPro. Bạn cần hỏi về giá phòng, nội quy, dịch vụ điện nước hay thủ tục hợp đồng?</div>
+      </div>
+      <div class="chatbot-quick">
+        <button onclick="sendChatQuick('Giá điện nước tính thế nào?')">Giá điện nước?</button>
+        <button onclick="sendChatQuick('Nội quy giờ giấc ra sao?')">Nội quy?</button>
+        <button onclick="sendChatQuick('Còn phòng trống nào không?')">Phòng trống?</button>
+      </div>
+      <form class="chatbot-input" onsubmit="handleChatSubmit(event)">
+        <input type="text" id="chatbotInput" placeholder="Nhập câu hỏi..." required />
+        <button type="submit" class="btn btn-primary btn-sm">Gửi</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modalOverlay" class="modal-overlay hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box" id="modalBox">
+      <div class="modal-header"><h3 id="modalTitle">Tiêu đề</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="printArea" class="print-area"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
